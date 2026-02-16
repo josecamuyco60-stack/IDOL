@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Shooting Game 💘</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',cursive;
+    overflow:hidden;
+}
+
+/* ---------------- HOME SCREEN ---------------- */
+
+#home{
+    position:absolute;
+    width:100%;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(180deg,#ffb6c1,#ffe6f0);
+    text-align:center;
+}
+
+h1{
+    color:white;
+    font-size:40px;
+    text-shadow:0 0 20px white;
+}
+
+.flowers{
+    font-size:35px;
+    margin-bottom:20px;
+}
+
+.couple{
+    font-size:100px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.couple:hover{
+    transform:scale(1.2);
+}
+
+#kissText{
+    font-size:20px;
+    color:white;
+    margin-top:10px;
+    opacity:0;
+    transition:1s;
+}
+
+/* ---------------- GAME AREA ---------------- */
+
+#game{
+    display:none;
+    position:absolute;
+    width:100%;
+    height:100vh;
+    background:#f4c2c2;
+    overflow:hidden;
+}
+
+#score{
+    position:absolute;
+    top:15px;
+    left:15px;
+    font-size:20px;
+    color:white;
+    text-shadow:0 0 10px black;
+}
+
+/* ---------------- HEARTS ---------------- */
+
+.heart{
+    position:absolute;
+    font-size:45px;
+    cursor:pointer;
+    animation:float 6s linear infinite;
+}
+
+@keyframes float{
+    from{ transform:translateY(100vh); }
+    to{ transform:translateY(-100px); }
+}
+
+/* ---------------- POPUP MESSAGE ---------------- */
+
+.popup{
+    position:fixed;
+    background:white;
+    padding:12px 20px;
+    border-radius:20px;
+    box-shadow:0 0 20px pink;
+    font-size:16px;
+    animation:fade 2s forwards;
+    z-index:9999;
+    max-width:70%;
+    text-align:center;
+}
+
+@keyframes fade{
+    0%{opacity:1; transform:scale(1);}
+    100%{opacity:0; transform:scale(1.2);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home">
+    <div class="flowers">🌸🌷🌹🌺🌼🌸</div>
+    <h1>Welcome My Love 💖</h1>
+    <div class="couple" onclick="startLove()">👩‍❤️‍👨</div>
+    <div id="kissText">They Kiss 💋 The Love Begins...</div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+    <div id="score">Score: 0</div>
+</div>
+
+<!-- SOUND EFFECT (Base64 embedded so no extra file needed) -->
+<audio id="popSound" preload="auto">
+<source src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAA..." type="audio/mp3">
+</audio>
+
+<script>
+let score = 0;
+
+const messages = [
+"You are my sunshine ☀️",
+"My heart beats only for you 💓",
+"Forever and always 💍",
+"You complete me 💕",
+"You are my sweetest dream 🌙",
+"I fall for you every day 💖",
+"You are my destiny ✨",
+"My love grows stronger each second 💘"
+];
+
+function startLove(){
+    document.querySelector(".couple").innerHTML="💏";
+    document.getElementById("kissText").style.opacity="1";
+
+    setTimeout(()=>{
+        document.getElementById("home").style.display="none";
+        document.getElementById("game").style.display="block";
+        spawnHearts();
+    },2000);
+}
+
+function spawnHearts(){
+    setInterval(()=>{
+        let heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="💖";
+        heart.style.left=Math.random()*window.innerWidth+"px";
+        heart.style.animationDuration=(4+Math.random()*3)+"s";
+
+        heart.addEventListener("click", ()=>popHeart(heart));
+        heart.addEventListener("touchstart", ()=>popHeart(heart));
+
+        document.getElementById("game").appendChild(heart);
+
+        setTimeout(()=>{heart.remove();},7000);
+
+    },800);
+}
+
+function popHeart(heart){
+
+    // PLAY SOUND
+    let sound = document.getElementById("popSound");
+    sound.currentTime = 0;
+    sound.play().catch(()=>{});
+
+    score++;
+    document.getElementById("score").innerHTML="Score: "+score;
+
+    let popup=document.createElement("div");
+    popup.className="popup";
+    popup.innerHTML=messages[Math.floor(Math.random()*messages.length)];
+
+    let rect = heart.getBoundingClientRect();
+    popup.style.left = rect.left + "px";
+    popup.style.top = rect.top + "px";
+
+    document.body.appendChild(popup);
+
+    heart.remove();
+
+    setTimeout(()=>{popup.remove();},2000);
+}
+</script>
+
+</body>
+</html>
